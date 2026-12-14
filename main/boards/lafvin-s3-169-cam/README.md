@@ -37,7 +37,7 @@ menuconfig or a fragment. With it:
 - CMake fails if `CONFIG_KITTY_DEVICE_KEY` is empty or `CONFIG_OTA_URL` is not
   `http://<KITTY_SERVER_HOST>:<KITTY_HTTP_PORT>/xiaozhi/ota/`.
 
-`KITTY_SERVER_HOST` is fixed at `192.168.0.11`. `KITTY_HTTP_PORT` is `3030` (the deployed server's
+`KITTY_SERVER_HOST` is fixed at `192.168.1.123`. `KITTY_HTTP_PORT` is `3030` (the deployed server's
 HTTP port; its websocket is on 3029 and arrives in the OTA reply). Change `CONFIG_KITTY_HTTP_PORT`
 and `CONFIG_OTA_URL` together in `config.json`.
 
@@ -62,7 +62,7 @@ One folder per variant (never flash from `build/`, which `scripts/build.py` reus
 `kitty-build.sh` fetches the key, builds with the wake word disabled (push to talk), copies the
 artifacts and `sdkconfig` into `build-ptt/` and runs `scripts/kitty-check.sh build-ptt`, which must
 print `KITTY CHECK OK`. The check fails on `tenclass` or `xiaozhi.me` in the image, a missing
-`192.168.0.11`, any http/https/ws/wss/mqtt URL to another host (exceptions: the local AP page
+`192.168.1.123`, any http/https/ws/wss/mqtt URL to another host (exceptions: the local AP page
 `192.168.4.1`, bare scheme prefixes, and the SVG XML namespace in the Wi-Fi config page), a
 registered URL tool, or a non-lockdown sdkconfig. It also fails when a kitty face is missing
 from the source folder or from `generated_assets.bin`, when `build-ptt` enables a wake word, or

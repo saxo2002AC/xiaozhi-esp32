@@ -4,7 +4,7 @@
 # Mission Kitty lockdown gate. Run it on every build folder before anything is flashed.
 # It fails when:
 #   - the app image (and the merged image, if present) contains "tenclass" or "xiaozhi.me";
-#   - the app image does not contain the Kitty server's LAN address 192.168.0.11;
+#   - the app image does not contain the Kitty server's LAN address 192.168.1.123;
 #   - the images contain an http/https/ws/wss/mqtt URL to any other host (see the exceptions below);
 #   - the app image registers an MCP tool that uploads to or downloads from an arbitrary URL
 #     (firmware upgrade, asset download, screen snapshot, image preview);
@@ -56,7 +56,7 @@ for img in "${images[@]}"; do
 done
 
 strings -a "$bin" >"$work/app.txt"
-grep -qF "192.168.0.11" "$work/app.txt" || fail "$bin does not contain 192.168.0.11"
+grep -qF "192.168.1.123" "$work/app.txt" || fail "$bin does not contain 192.168.1.123"
 # MCP tools that fetch from or upload to an arbitrary URL must not be registered.
 for tool in self.upgrade_firmware self.assets.set_download_url self.screen.snapshot \
     self.screen.preview_image; do
@@ -65,7 +65,7 @@ for tool in self.upgrade_firmware self.assets.set_download_url self.screen.snaps
     fi
 done
 
-# Every http/https/ws/wss/mqtt/mqtts URL in the images must point at 192.168.0.11.
+# Every http/https/ws/wss/mqtt/mqtts URL in the images must point at 192.168.1.123.
 # Explicit exceptions, nothing else:
 #   - 192.168.4.1: the device's own Wi-Fi config AP page;
 #   - a bare scheme with no host ("http://", "https://"): prefix literals used to test URLs;
@@ -87,7 +87,7 @@ for img in "${images[@]}"; do
         *@*) fail "$img has a URL with userinfo: $url" ;;
         esac
         case "$host" in
-        192.168.0.11 | 192.168.4.1) continue ;;
+        192.168.1.123 | 192.168.4.1) continue ;;
         esac
         if [ "$url" = "http://www.w3.org/2000/svg" ]; then
             continue
@@ -103,8 +103,8 @@ for want in \
     CONFIG_BOARD_TYPE_LAFVIN_S3_169_CAM=y; do
     grep -qx "$want" "$cfg" || fail "$cfg lacks $want"
 done
-grep -qE '^CONFIG_OTA_URL="http://192\.168\.0\.11:[0-9]+/xiaozhi/ota/"$' "$cfg" ||
-    fail "$cfg OTA_URL is not http://192.168.0.11:<port>/xiaozhi/ota/"
+grep -qE '^CONFIG_OTA_URL="http://192\.168\.1\.123:[0-9]+/xiaozhi/ota/"$' "$cfg" ||
+    fail "$cfg OTA_URL is not http://192.168.1.123:<port>/xiaozhi/ota/"
 
 # The header compiled into the image must agree with the sdkconfig we just read.
 if [ -f "$dir/config/sdkconfig.h" ]; then

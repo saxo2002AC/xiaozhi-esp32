@@ -19,7 +19,7 @@ config KITTY_LOCKDOWN
 
 config KITTY_SERVER_HOST
     string
-    default "192.168.0.11"
+    default "192.168.1.123"
     depends on KITTY_LOCKDOWN
     help
         The Kitty server's LAN address. No prompt: changing it is a code change, not a

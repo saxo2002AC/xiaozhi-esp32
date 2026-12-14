@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CHECK = ROOT / "scripts" / "kitty-check.sh"
 
 GOOD_APP = (
-    b"\0junk\0http://192.168.0.11:8003/xiaozhi/ota/\0Kitty-Key\0"
+    b"\0junk\0http://192.168.1.123:8003/xiaozhi/ota/\0Kitty-Key\0"
     b"http://192.168.4.1\0http://www.w3.org/2000/svg'\0http://\0https://\0ws://\0"
     b"www.digicert.com\0SSL.com\0"
 )
@@ -24,7 +24,7 @@ GOOD_SDKCONFIG = "\n".join([
     "CONFIG_KITTY_LOCKDOWN=y",
     "CONFIG_LANGUAGE_EN_US=y",
     "CONFIG_LCD_ST7789_240X280=y",
-    'CONFIG_OTA_URL="http://192.168.0.11:8003/xiaozhi/ota/"',
+    'CONFIG_OTA_URL="http://192.168.1.123:8003/xiaozhi/ota/"',
     'CONFIG_KITTY_DEVICE_KEY="' + "ab" * 32 + '"',
     "",
 ])
@@ -110,13 +110,13 @@ class KittyCheckTamperTests(unittest.TestCase):
         for url in (
             b"https://pcn7cs20v8cr.feishu.cn/wiki/CpQjwQsCJiQSWSkYEvrcxcbVnwh",
             b"wss://api.example.com/xiaozhi/v1/",
-            b"ws://192.168.0.111:8000/",
+            b"ws://192.168.1.1231:8000/",
             b"mqtt://broker.example.com:1883",
             b"mqtts://broker.example.com",
             b"HTTP://EVIL.EXAMPLE/",
-            b"http://192.168.0.11.evil.example/",
+            b"http://192.168.1.123.evil.example/",
             b"http://www.w3.org/2000/svg/evil",
-            b"http://evil.example/?h=192.168.0.11",
+            b"http://evil.example/?h=192.168.1.123",
         ):
             with self.subTest(url=url):
                 self.setUp()
@@ -124,7 +124,7 @@ class KittyCheckTamperTests(unittest.TestCase):
                 self.assert_fails("off-LAN URL")
 
     def test_userinfo_url(self):
-        self.inject(b"http://192.168.0.11@evil.example/")
+        self.inject(b"http://192.168.1.123@evil.example/")
         self.assert_fails("userinfo")
 
     def test_off_lan_url_only_in_merged_image(self):
@@ -132,15 +132,15 @@ class KittyCheckTamperTests(unittest.TestCase):
         self.assert_fails("merged-binary.bin contains an off-LAN URL")
 
     def test_allowed_urls_pass(self):
-        for url in (b"ws://192.168.0.11:8000/xiaozhi/v1/", b"http://192.168.4.1/scan",
-                    b"http://192.168.0.11/mcp/vision/explain"):
+        for url in (b"ws://192.168.1.123:8000/xiaozhi/v1/", b"http://192.168.4.1/scan",
+                    b"http://192.168.1.123/mcp/vision/explain"):
             self.inject(url)
         self.assert_ok()
 
     # Config and key
     def test_missing_lan_ip(self):
         (self.dir / "xiaozhi.bin").write_bytes(b"\0nothing here\0")
-        self.assert_fails("does not contain 192.168.0.11")
+        self.assert_fails("does not contain 192.168.1.123")
 
     def test_lockdown_off(self):
         cfg = self.dir / "sdkconfig"
@@ -153,7 +153,7 @@ class KittyCheckTamperTests(unittest.TestCase):
 
     def test_ota_url_off_lan(self):
         cfg = self.dir / "sdkconfig"
-        cfg.write_text(cfg.read_text().replace("http://192.168.0.11:8003", "https://api.example.com"))
+        cfg.write_text(cfg.read_text().replace("http://192.168.1.123:8003", "https://api.example.com"))
         self.assert_fails("OTA_URL")
 
     def test_empty_key(self):
